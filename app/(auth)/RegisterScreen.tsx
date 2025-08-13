@@ -3,17 +3,23 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    ActivityIndicator,
+    Alert,
+    Dimensions,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    TouchableWithoutFeedback,
+    View,
 } from "react-native";
 import { useAuth } from "../../hooks/useAuth";
+
+const { height } = Dimensions.get('window');
 
 const RegisterScreen = () => {
   const [formData, setFormData] = useState({
@@ -48,12 +54,16 @@ const RegisterScreen = () => {
       Alert.alert("Thành công", "Đăng ký thành công!", [
         {
           text: "OK",
-          onPress: () => router.replace("/login"),
+          onPress: () => router.replace("/(auth)/LoginScreen"),
         },
       ]);
     } catch (err) {
       console.error("Registration error:", err);
     }
+  };
+
+  const dismissKeyboard = () => {
+    Keyboard.dismiss();
   };
 
   return (
@@ -64,115 +74,124 @@ const RegisterScreen = () => {
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoidingView}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
       >
-        <ScrollView
-          contentContainerStyle={styles.scrollContainer}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.formContainer}>
-            <Text style={styles.title}>Đăng ký tài khoản</Text>
+        <TouchableWithoutFeedback onPress={dismissKeyboard}>
+          <ScrollView
+            contentContainerStyle={styles.scrollContainer}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.formContainer}>
+              <Text style={styles.title}>Đăng ký tài khoản</Text>
 
-            {error && <Text style={styles.errorText}>{error}</Text>}
+              {error && <Text style={styles.errorText}>{error}</Text>}
 
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Họ và tên</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Nhập họ và tên"
-                placeholderTextColor="#aaa"
-                value={formData.fullName}
-                onChangeText={(text) => handleChange("fullName", text)}
-                autoCapitalize="words"
-              />
-            </View>
-
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Email</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Nhập email"
-                placeholderTextColor="#aaa"
-                value={formData.email}
-                onChangeText={(text) => handleChange("email", text)}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Tên đăng nhập</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Nhập tên đăng nhập"
-                placeholderTextColor="#aaa"
-                value={formData.username}
-                onChangeText={(text) => handleChange("username", text)}
-                autoCapitalize="none"
-              />
-            </View>
-
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Mật khẩu</Text>
-              <View style={styles.passwordInputContainer}>
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Họ và tên</Text>
                 <TextInput
-                  style={[styles.input, styles.passwordInput]}
-                  placeholder="Nhập mật khẩu"
+                  style={styles.input}
+                  placeholder="Nhập họ và tên"
                   placeholderTextColor="#aaa"
-                  value={formData.password}
-                  onChangeText={(text) => handleChange("password", text)}
-                  secureTextEntry={!showPassword}
+                  value={formData.fullName}
+                  onChangeText={(text) => handleChange("fullName", text)}
+                  autoCapitalize="words"
+                  returnKeyType="next"
                 />
-                <TouchableOpacity
-                  style={styles.eyeIcon}
-                  onPress={() => setShowPassword(!showPassword)}
-                >
-                  <Ionicons
-                    name={showPassword ? "eye-off" : "eye"}
-                    size={20}
-                    color="#666"
-                  />
-                </TouchableOpacity>
               </View>
-            </View>
 
-            <TouchableOpacity
-              style={[
-                styles.button,
-                isLoading && styles.disabledButton,
-                (!formData.username ||
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Email</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nhập email"
+                  placeholderTextColor="#aaa"
+                  value={formData.email}
+                  onChangeText={(text) => handleChange("email", text)}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  returnKeyType="next"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Tên đăng nhập</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nhập tên đăng nhập"
+                  placeholderTextColor="#aaa"
+                  value={formData.username}
+                  onChangeText={(text) => handleChange("username", text)}
+                  autoCapitalize="none"
+                  returnKeyType="next"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Mật khẩu</Text>
+                <View style={styles.passwordInputContainer}>
+                  <TextInput
+                    style={[styles.input, styles.passwordInput]}
+                    placeholder="Nhập mật khẩu"
+                    placeholderTextColor="#aaa"
+                    value={formData.password}
+                    onChangeText={(text) => handleChange("password", text)}
+                    secureTextEntry={!showPassword}
+                    returnKeyType="done"
+                    onSubmitEditing={handleSubmit}
+                  />
+                  <TouchableOpacity
+                    style={styles.eyeIcon}
+                    onPress={() => setShowPassword(!showPassword)}
+                  >
+                    <Ionicons
+                      name={showPassword ? "eye-off" : "eye"}
+                      size={20}
+                      color="#666"
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={[
+                  styles.button,
+                  isLoading && styles.disabledButton,
+                  (!formData.username ||
+                    !formData.password ||
+                    !formData.email ||
+                    !formData.fullName) &&
+                    styles.disabledButton,
+                ]}
+                onPress={handleSubmit}
+                disabled={
+                  isLoading ||
+                  !formData.username ||
                   !formData.password ||
                   !formData.email ||
-                  !formData.fullName) &&
-                  styles.disabledButton,
-              ]}
-              onPress={handleSubmit}
-              disabled={
-                isLoading ||
-                !formData.username ||
-                !formData.password ||
-                !formData.email ||
-                !formData.fullName
-              }
-              activeOpacity={0.8}
-            >
-              {isLoading ? (
-                <ActivityIndicator color="white" />
-              ) : (
-                <Text style={styles.buttonText}>Đăng ký</Text>
-              )}
-            </TouchableOpacity>
+                  !formData.fullName
+                }
+                activeOpacity={0.8}
+              >
+                {isLoading ? (
+                  <ActivityIndicator color="white" />
+                ) : (
+                  <Text style={styles.buttonText}>Đăng ký</Text>
+                )}
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.loginLink}
-              onPress={() => router.replace("/(auth)/LoginScreen")}
-            >
-              <Text style={styles.loginLinkText}>
-                Đã có tài khoản?{" "}
-                <Text style={styles.loginLinkBold}>Đăng nhập</Text>
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </ScrollView>
+              <TouchableOpacity
+                style={styles.loginLink}
+                onPress={() => router.replace("/(auth)/LoginScreen")}
+              >
+                <Text style={styles.loginLinkText}>
+                  Đã có tài khoản?{" "}
+                  <Text style={styles.loginLinkBold}>Đăng nhập</Text>
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </TouchableWithoutFeedback>
       </KeyboardAvoidingView>
     </LinearGradient>
   );
@@ -188,6 +207,7 @@ const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
     justifyContent: "center",
+    paddingVertical: 30,
   },
   formContainer: {
     width: "85%",
@@ -201,6 +221,7 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
     marginVertical: 20,
+    maxHeight: height * 0.85,
   },
   title: {
     fontSize: 24,

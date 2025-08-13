@@ -11,6 +11,7 @@ export interface Product {
   imageUrl: string;
   rating: number | null;
   categoryName: string;
+  sold?: number;
 }
 
 export interface ProductSearchResponse {

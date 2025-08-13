@@ -3,14 +3,22 @@ import { router } from "expo-router";
 import React, { useState } from "react";
 
 import {
-  Image,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Dimensions,
+    Image,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    TouchableWithoutFeedback,
+    View,
 } from "react-native";
 import { useAuth } from "../../hooks/useAuth";
+
+const { height } = Dimensions.get('window');
 
 export default function LoginScreen() {
   const [username, setUsername] = useState("");
@@ -25,69 +33,94 @@ export default function LoginScreen() {
     }
   };
 
+  const dismissKeyboard = () => {
+    Keyboard.dismiss();
+  };
+
   return (
-    <LinearGradient
-      colors={["#4c669f", "#3b5998", "#192f6a"]}
-      style={styles.container}
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ flex: 1 }}
     >
-      <View style={styles.formContainer}>
-        <Image
-          source={require("../../assets/logo1.png")} // Thay bằng logo của bạn
-          style={styles.logo}
-        />
+      <LinearGradient
+        colors={["#4c669f", "#3b5998", "#192f6a"]}
+        style={styles.container}
+      >
+        <TouchableWithoutFeedback onPress={dismissKeyboard}>
+          <ScrollView
+            contentContainerStyle={styles.scrollContainer}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.formContainer}>
+              <Image
+                source={require("../../assets/logo1.png")}
+                style={styles.logo}
+                resizeMode="contain"
+              />
 
-        <Text style={styles.title}>Đăng nhập</Text>
+              <Text style={styles.title}>Đăng nhập</Text>
 
-        {error && <Text style={styles.errorText}>{error}</Text>}
+              {error && <Text style={styles.errorText}>{error}</Text>}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Tên đăng nhập"
-          placeholderTextColor="#aaa"
-          value={username}
-          onChangeText={setUsername}
-          autoCapitalize="none"
-        />
+              <TextInput
+                style={styles.input}
+                placeholder="Tên đăng nhập"
+                placeholderTextColor="#aaa"
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                returnKeyType="next"
+              />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Mật khẩu"
-          placeholderTextColor="#aaa"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
+              <TextInput
+                style={styles.input}
+                placeholder="Mật khẩu"
+                placeholderTextColor="#aaa"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+              />
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleLogin}
-          disabled={isLoading}
-        >
-          <Text style={styles.buttonText}>
-            {isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
-          </Text>
-        </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.button}
+                onPress={handleLogin}
+                disabled={isLoading}
+              >
+                <Text style={styles.buttonText}>
+                  {isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
+                </Text>
+              </TouchableOpacity>
 
-        <TouchableOpacity style={styles.linkButton}>
-          <Text style={styles.linkText}>Quên mật khẩu?</Text>
-        </TouchableOpacity>
+              <TouchableOpacity style={styles.linkButton}>
+                <Text style={styles.linkText}>Quên mật khẩu?</Text>
+              </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.linkButton}
-          onPress={() => router.replace("/(auth)/RegisterScreen")}
-        >
-          <Text style={styles.linkText}>Chưa có tài khoản? Đăng ký ngay</Text>
-        </TouchableOpacity>
-      </View>
-    </LinearGradient>
+              <TouchableOpacity
+                style={styles.linkButton}
+                onPress={() => router.replace("/(auth)/RegisterScreen")}
+              >
+                <Text style={styles.linkText}>Chưa có tài khoản? Đăng ký ngay</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </LinearGradient>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  scrollContainer: {
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
+    paddingVertical: 40,
   },
   formContainer: {
     width: "85%",
@@ -99,6 +132,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    maxHeight: height * 0.8,
   },
   logo: {
     width: 100,
